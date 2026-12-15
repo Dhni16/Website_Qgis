@@ -1,0 +1,24 @@
+{
+  "name": "webgis-brt-trans-semarang",
+  "version": "1.0.0",
+  "description": "Website Artikel Penelitian: Analisis Spasial Keterjangkauan Jaringan BRT Trans Semarang terhadap Fasilitas Pendidikan dan Permukiman Padat Penduduk",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "GIS",
+    "WebGIS",
+    "BRT Trans Semarang",
+    "Analisis Spasial",
+    "Express",
+    "Leaflet"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "chart.js": "^4.4.7",
+    "express": "^4.21.2",
+    "leaflet": "^1.9.4"
+  }
+}

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data + Grafik — Analisis Spasial BRT Trans Semarang</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.8rem;
+    }
+    .btn-dl-chart {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.76rem;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+    .chart-box {
+      position: relative;
+      height: 330px;
+      width: 100%;
+    }
+    .chart-note {
+      margin-top: 0.9rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-badge">SIG</span>
+        <span class="brand-text">
+          <span class="brand-title">WebGIS BRT Trans Semarang</span>
+          <span class="brand-sub">Artikel Penelitian &amp; Analisis Spasial Kota Semarang</span>
+        </span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Buka navigasi">Menu</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="/" data-route="/">Home</a></li>
+        <li><a href="/peta" data-route="/peta">Peta</a></li>
+        <li><a href="/data" data-route="/data">Data + Grafik</a></li>
+        <li><a href="/metode" data-route="/metode">Metode</a></li>
+        <li><a href="/hubungi" data-route="/hubungi">Hubungi</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Halaman Data + Grafik &bull; Analitik Kuantitatif</span>
+      <h1 class="serif-title">Dashboard Grafik &amp; Statistik Keterjangkauan BRT Kota Semarang</h1>
+      <p>
+        Enam visualisasi interaktif Chart.js dan tabel lengkap 16 kecamatan hasil penggabungan BPS 2024 serta kalkulasi
+        jarak spasial halte BRT terhadap 864 fasilitas pendidikan OpenStreetMap.
+      </p>
+    </div>
+  </section>
+
+  <main class="container section">
+    <div class="callout" style="margin-bottom: 1.5rem;">
+      <h3>Penjelasan Ringkas Halaman Data + Grafik</h3>
+      <p>
+        Halaman ini merangkum temuan peta ke dalam angka yang mudah dibandingkan antar-wilayah. Setiap kartu grafik
+        dilengkapi tombol <strong>Unduh PNG</strong> agar gambar statistik dapat langsung disimpan untuk kebutuhan laporan
+        atau presentasi, sedangkan tabel di bagian bawah dapat disortir maupun diekspor ke format CSV.
+      </p>
+    </div>
+
+    <!-- 6 Grafik Chart.js -->
+    <section class="grid grid-2" style="margin-bottom: 1.75rem;">
+      <article class="card">
+        <div class="chart-head">
+          <div>
+            <h3 style="margin:0 0 0.2rem; color:var(--navy-900);">1. Kepadatan Penduduk vs Halte Sampel BRT</h3>
+            <p style="margin:0; font-size:0.83rem; color:var(--text-light);">Diurutkan dari kecamatan terpadat (jiwa/km&sup2;)</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-dl-chart" data-canvas="chart-density-halte" data-filename="grafik1_kepadatan_halte.png">Unduh PNG</button>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-density-halte"></canvas>
+        </div>
+        <p class="chart-note">
+          <strong>Pembacaan:</strong> Semarang Timur (12.261,6 jiwa/km&sup2;) dan Gayamsari (11.319,9 jiwa/km&sup2;) menempati
+          tiga teratas wilayah terpadat, namun masing-masing hanya terwakili 1 titik halte sampel, berbeda dengan Semarang Tengah
+          dan Pedurungan yang memiliki 4 halte sampel.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="chart-head">
+          <div>
+            <h3 style="margin:0 0 0.2rem; color:var(--navy-900);">2. Rasio Keterjangkauan (&le; 400 m vs &le; 800 m)</h3>
+            <p style="margin:0; font-size:0.83rem; color:var(--text-light);">Persentase fasilitas pendidikan OSM terdekat dengan halte</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-dl-chart" data-canvas="chart-reachability" data-filename="grafik2_keterjangkauan_osm.png">Unduh PNG</button>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-reachability"></canvas>
+        </div>
+        <p class="chart-note">
+          <strong>Pembacaan:</strong> Saat batas jarak dilonggarkan ke 800 m, Semarang Tengah langsung mencapai 94,6% dan
+          Semarang Selatan 76,8%. Di sisi lain, Gunungpati (9,2%) serta Genuk (9,4%) tetap rendah karena rute koridornya minim.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="chart-head">
+          <div>
+            <h3 style="margin:0 0 0.2rem; color:var(--navy-900);">3. Komposisi Sekolah BPS 2024 per Jenjang</h3>
+            <p style="margin:0; font-size:0.83rem; color:var(--text-light);">Sebaran SD/MI, SMP/MTs, dan SMA/SMK/MA (Total 1.030 unit)</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-dl-chart" data-canvas="chart-school-levels" data-filename="grafik3_jenjang_sekolah.png">Unduh PNG</button>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-school-levels"></canvas>
+        </div>
+        <p class="chart-note">
+          <strong>Pembacaan:</strong> Kecamatan berpenduduk besar seperti Pedurungan (104 sekolah), Gunungpati (90),
+          Tembalang (87), dan Semarang Barat (87) menampung kebutuhan perjalanan pelajar paling tinggi di Kota Semarang.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="chart-head">
+          <div>
+            <h3 style="margin:0 0 0.2rem; color:var(--navy-900);">4. Frekuensi Koridor pada 42 Halte Sampel</h3>
+            <p style="margin:0; font-size:0.83rem; color:var(--text-light);">Jumlah titik halte sampel yang disinggahi tiap koridor</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-dl-chart" data-canvas="chart-corridors" data-filename="grafik4_koridor_brt.png">Unduh PNG</button>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-corridors"></canvas>
+        </div>
+        <p class="chart-note">
+          <strong>Pembacaan:</strong> Koridor I (16 halte sampel) dan Koridor IV (15 halte sampel) paling mendominasi titik
+          transit utama kota, sehingga perpindahan antar-koridor jauh lebih mudah dilakukan di wilayah tengah dibandingkan pinggiran.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="chart-head">
+          <div>
+            <h3 style="margin:0 0 0.2rem; color:var(--navy-900);">5. Korelasi Kepadatan vs Keterjangkauan 400 m</h3>
+            <p style="margin:0; font-size:0.83rem; color:var(--text-light);">Diagram pencar hubungan kepadatan hunian dan rasio akses sekolah</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-dl-chart" data-canvas="chart-scatter" data-filename="grafik5_korelasi_kepadatan.png">Unduh PNG</button>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-scatter"></canvas>
+        </div>
+        <p class="chart-note">
+          <strong>Pembacaan:</strong> Titik kecamatan berkepadatan tinggi rata-rata bergeser ke kuadran atas kanan (17%–34%),
+          sedangkan Semarang Utara (10.347,6 jiwa/km&sup2;; 7,0%) dan wilayah pinggiran berada di bawah rata-rata kota (13,1%).
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="chart-head">
+          <div>
+            <h3 style="margin:0 0 0.2rem; color:var(--navy-900);">6. Porsi Penduduk vs Keterjangkauan Tiga Kelas</h3>
+            <p style="margin:0; font-size:0.83rem; color:var(--text-light);">Perbandingan beban populasi dan akses sekolah di kelas Tinggi, Sedang, Rendah</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-dl-chart" data-canvas="chart-density-gap" data-filename="grafik6_kesenjangan_kelas.png">Unduh PNG</button>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-density-gap"></canvas>
+        </div>
+        <p class="chart-note">
+          <strong>Pembacaan:</strong> Kelas Sedang menampung porsi warga paling besar (43,3% penduduk Semarang), tetapi
+          keterjangkauan sekolahnya pada jarak 400 m baru 12,0%—menunjukkan potensi penumpang besar yang belum tergarap.
+        </p>
+      </article>
+    </section>
+
+    <!-- Tabel Interaktif 16 Kecamatan -->
+    <section class="card">
+      <div class="section-header" style="margin-bottom: 1rem;">
+        <h2>Tabel Data Atribut &amp; Keterjangkauan 16 Kecamatan</h2>
+        <p>Klik judul kolom untuk mengurutkan angka, saring menurut kategori kepadatan, atau ekspor seluruh baris menjadi berkas CSV.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="search-kec" class="form-control" style="width:230px;" placeholder="Cari nama kecamatan..." />
+          <select id="filter-density" class="form-control" style="width:240px;">
+            <option value="ALL">Semua Kelas Kepadatan</option>
+            <option value="Tinggi">Kepadatan Tinggi (&gt; 10.000)</option>
+            <option value="Sedang">Kepadatan Sedang (5.000–10.000)</option>
+            <option value="Rendah">Kepadatan Rendah (&lt; 5.000)</option>
+          </select>
+        </div>
+        <a href="/api/export/csv" class="btn btn-teal">Unduh Data Gabungan (.CSV)</a>
+      </div>
+
+      <div class="table-wrap" style="max-height: 520px;">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-key="Kecamatan">Kecamatan &#8597;</th>
+              <th class="sortable num" data-key="Luas_km2">Luas (km&sup2;) &#8597;</th>
+              <th class="sortable num" data-key="Penduduk_Ribu">Penduduk (Ribu) &#8597;</th>
+              <th class="sortable num" data-key="Kepadatan_Jiwa_km2">Kepadatan (jiwa/km&sup2;) &#8597;</th>
+              <th>Kelas Kepadatan</th>
+              <th class="sortable num" data-key="Panjang_Jalan_km">Jalan (km) &#8597;</th>
+              <th class="sortable num" data-key="Total_Sekolah">Sekolah BPS &#8597;</th>
+              <th class="sortable num" data-key="Halte_BRT_Count">Halte BRT &#8597;</th>
+              <th class="sortable num" data-key="OSM_Fasilitas_Total">OSM Sekolah &#8597;</th>
+              <th class="sortable num" data-key="Persen_OSM_400m">Terjangkau 400 m &#8597;</th>
+              <th class="sortable num" data-key="Persen_OSM_800m">Terjangkau 800 m &#8597;</th>
+            </tr>
+          </thead>
+          <tbody id="table-kecamatan-body">
+            <tr><td colspan="11">Memuat tabel data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>WebGIS Penelitian BRT Trans Semarang</strong><br />
+        <span>Hidayat Sidiq Rahmadhani &bull; Informatika Universitas PGRI Semarang &bull; Node.js, Leaflet &amp; Chart.js</span>
+      </div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/peta">Peta</a>
+        <a href="/data">Data + Grafik</a>
+        <a href="/metode">Metode</a>
+        <a href="/hubungi">Hubungi</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/vendor/chartjs/chart.umd.min.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/data.js"></script>
+</body>
+</html>

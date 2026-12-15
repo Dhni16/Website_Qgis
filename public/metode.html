@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metode Penelitian — Analisis Spasial BRT Trans Semarang</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+    .flow-step {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--teal-700);
+      border-radius: 10px;
+      padding: 1rem;
+      position: relative;
+    }
+    .flow-num {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--teal-700);
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+    .flow-step h4 {
+      margin: 0 0 0.4rem;
+      font-size: 0.96rem;
+      color: var(--navy-900);
+    }
+    .flow-step p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+    .formula-box {
+      background: #0b2545;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+    }
+    @media (max-width: 1024px) {
+      .flow-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .flow-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-badge">SIG</span>
+        <span class="brand-text">
+          <span class="brand-title">WebGIS BRT Trans Semarang</span>
+          <span class="brand-sub">Artikel Penelitian &amp; Analisis Spasial Kota Semarang</span>
+        </span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Buka navigasi">Menu</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="/" data-route="/">Home</a></li>
+        <li><a href="/peta" data-route="/peta">Peta</a></li>
+        <li><a href="/data" data-route="/data">Data + Grafik</a></li>
+        <li><a href="/metode" data-route="/metode">Metode</a></li>
+        <li><a href="/hubungi" data-route="/hubungi">Hubungi</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Halaman Metode &bull; Alur Kerja SIG</span>
+      <h1 class="serif-title">Prosedur Pengolahan Spasial, Sumber Data, dan Batasan Kajian</h1>
+      <p>
+        Dokumentasi teknis proses pengumpulan data, transformasi sistem koordinat UTM 49S, pemodelan penyangga jarak
+        di QGIS, hingga cara server Node.js memvalidasi jangkauan tiap gedung sekolah.
+      </p>
+    </div>
+  </section>
+
+  <main class="container section">
+    <!-- Alur Kerja 5 Tahap -->
+    <section class="card" style="margin-bottom: 1.5rem;">
+      <h2 class="serif-title" style="margin:0 0 0.35rem; color:var(--navy-900);">Urutan Kerja Analisis Spasial</h2>
+      <p style="margin:0; color:var(--text-muted);">
+        Rangkaian langkah mulai dari penyusunan shapefile mentah sampai perhitungan metrik keterjangkauan yang tampil di browser.
+      </p>
+      <div class="flow-grid">
+        <div class="flow-step">
+          <span class="flow-num">Tahap 01</span>
+          <h4>Penghimpunan Data</h4>
+          <p>Menyiapkan batas 16 kecamatan, statistik penduduk &amp; sekolah BPS 2024, lokasi halte BRT, dan bangunan pendidikan OSM.</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">Tahap 02</span>
+          <h4>Proyeksi UTM Zona 49S</h4>
+          <p>Mengubah koordinat geografis <code>EPSG:4326</code> ke proyeksi metrik <code>EPSG:32749</code> supaya jarak radius terukur tepat dalam meter.</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">Tahap 03</span>
+          <h4>Tautan Tabel Atribut</h4>
+          <p>Menghubungkan <code>atribut_bps_semarang_2024.csv</code> ke poligon wilayah via kolom <code>WADMKC</code>, lalu membagi kepadatan menjadi 3 kelas.</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">Tahap 04</span>
+          <h4>Buffer 400 m &amp; Overlay</h4>
+          <p>Menarik lingkaran jarak tetap 400 m di sekeliling 42 halte sampel dan memisahkan fasilitas yang masuk ke dalam poligon layanan.</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">Tahap 05</span>
+          <h4>Validasi &amp; WebGIS Node.js</h4>
+          <p>Layer <code>qgis2web</code> diparsing server Express untuk menghitung jarak Haversine 400 m &amp; 800 m dan ditampilkan ke Leaflet serta Chart.js.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sumber Data -->
+    <section class="card" style="margin-bottom: 1.5rem;">
+      <h2 class="serif-title" style="margin:0 0 0.85rem; color:var(--navy-900);">1. Rincian Sumber Data &amp; Lapisan Peta</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Berkas / Layer</th>
+              <th>Format &amp; Asal Data</th>
+              <th>Bentuk Geometri</th>
+              <th>Jumlah Objek</th>
+              <th>Kegunaan dalam Kajian</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>atribut_bps_semarang_2024.csv</code></td>
+              <td>CSV &bull; BPS Kota Semarang 2024</td>
+              <td>Tabel Atribut (Relasi <code>WADMKC</code>)</td>
+              <td>16 Kecamatan</td>
+              <td>Memuat luas, jumlah penduduk, kepadatan (jiwa/km&sup2;), panjang jalan, serta jumlah SD, SMP, dan SMA.</td>
+            </tr>
+            <tr>
+              <td><code>Batas_Kota_Semarang_UTM</code></td>
+              <td>Shapefile &bull; LapakGIS (Juli 2026)</td>
+              <td>MultiPolygon</td>
+              <td>16 Kecamatan</td>
+              <td>Kerangka tematik kepadatan permukiman dan batas agregasi perhitungan sekolah per wilayah.</td>
+            </tr>
+            <tr>
+              <td><code>Halte_BRT_UTM</code></td>
+              <td>Shapefile &bull; Dishub Semarang / OSM</td>
+              <td>Point</td>
+              <td>42 Halte Sampel</td>
+              <td>Titik pusat pembentukan zona berjalan kaki lintas Koridor I–VIII dan layanan pengumpan.</td>
+            </tr>
+            <tr>
+              <td><code>Buffer</code></td>
+              <td>Geoprocessing QGIS (400 m)</td>
+              <td>MultiPolygon</td>
+              <td>37 Poligon Gabungan</td>
+              <td>Representasi area jangkauan berjalan kaki lima menit di sekitar halte sampel.</td>
+            </tr>
+            <tr>
+              <td><code>exportexportPolygon</code></td>
+              <td>GeoJSON &bull; OpenStreetMap</td>
+              <td>Polygon</td>
+              <td>864 Objek (825 sekolah, 39 PT)</td>
+              <td>Dataset utama evaluasi keterjangkauan jarak 400 m dan 800 m dari titik pusat bangunan.</td>
+            </tr>
+            <tr>
+              <td><code>Sekolah_UTM</code> &amp; <code>Sekolah_Terjangkau</code></td>
+              <td>Shapefile &bull; OSM / Intersection QGIS</td>
+              <td>Point / MultiPoint</td>
+              <td>26 Sampel &amp; 3 Terjangkau</td>
+              <td>Uji silang hasil intersection langsung pada perangkat lunak desktop QGIS 2.18.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Penjelasan Teknis -->
+    <section class="grid grid-2" style="margin-bottom: 1.5rem;">
+      <article class="card">
+        <h2 class="serif-title" style="margin-top:0; color:var(--navy-900);">2. Pilihan Proyeksi UTM 49S &amp; Batas Radius 400 Meter</h2>
+        <p>
+          Pekerjaan pemetaan dijalankan di atas sistem koordinat proyeksi <strong>WGS 84 / UTM Zone 49S (<code>EPSG:32749</code>)</strong>
+          karena wilayah Kota Semarang berada pada belahan selatan zona UTM tersebut. Menggunakan satuan meter langsung
+          menghindarkan kesalahan bentuk lingkaran penyangga yang kerap muncul bila operasi buffer dipaksakan pada
+          koordinat lintang-bujur.
+        </p>
+        <p>
+          Angka <strong>400 meter</strong> dipakai sebagai patokan karena umumnya pejalan kaki mampu menempuh jarak itu
+          dalam kisaran lima menit sebelum merasa lelah. Untuk melihat sensitivitas wilayah pinggiran, server Node.js
+          menambahkan radius kedua sebesar <strong>800 meter</strong> (kira-kira sepuluh menit berjalan kaki) lewat formula
+          jarak permukaan bumi di bawah ini:
+        </p>
+        <div class="formula-box">
+d = 2R &middot; arcsin( &radic;( sin&sup2;(&Delta;&phi;/2) + cos(&phi;1)&middot;cos(&phi;2)&middot;sin&sup2;(&Delta;&lambda;/2) ) )
+// R = 6.371.000 m; Terjangkau Ideal bila d &le; 400 m, Menengah bila d &le; 800 m
+        </div>
+      </article>
+
+      <article class="card">
+        <h2 class="serif-title" style="margin-top:0; color:var(--navy-900);">3. Pengelompokan Kepadatan Penduduk</h2>
+        <p>
+          Kolom <code>Kepadatan_Jiwa_km2</code> hasil pembagian jumlah penduduk terhadap luas wilayah kecamatan dibagi
+          ke dalam tiga tingkat warna sesuai pengaturan simbologi pada QGIS:
+        </p>
+        <ul style="padding-left:1.2rem; color:var(--text-muted);">
+          <li style="margin-bottom:0.45rem;">
+            <strong style="color:#991b1b;">Tinggi (&gt; 10.000 jiwa/km&sup2;):</strong>
+            Mencakup 6 kecamatan inti kota yang lahannya sempit namun padat hunian (Semarang Timur, Candisari, Gayamsari, Semarang Tengah, Semarang Selatan, dan Semarang Utara).
+          </li>
+          <li style="margin-bottom:0.45rem;">
+            <strong style="color:#92400e;">Sedang (5.000 – 10.000 jiwa/km&sup2;):</strong>
+            Terdiri atas 5 kecamatan penyangga berpopulasi besar (Pedurungan, Semarang Barat, Gajahmungkur, Genuk, dan Tembalang).
+          </li>
+          <li>
+            <strong style="color:#854d0e;">Rendah (&lt; 5.000 jiwa/km&sup2;):</strong>
+            Meliputi 5 kecamatan terluar dengan cakupan wilayah luas di kawasan selatan maupun pesisir barat (Banyumanik, Ngaliyan, Gunungpati, Mijen, dan Tugu).
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- Keterbatasan & Rekomendasi -->
+    <section class="card">
+      <h2 class="serif-title" style="margin-top:0; color:var(--navy-900);">4. Catatan Keterbatasan &amp; Saran Pengembangan</h2>
+      <div class="grid grid-2">
+        <div>
+          <h4 style="margin:0 0 0.4rem; color:var(--crimson-600);">Hal yang Belum Tercakup</h4>
+          <ul style="padding-left:1.2rem; margin:0; color:var(--text-muted);">
+            <li style="margin-bottom:0.4rem;">Radius Euclidean menarik garis lurus di peta tanpa memperhitungkan belokan gang, kontur menanjak di Semarang Atas, atau jembatan penyeberangan.</li>
+            <li style="margin-bottom:0.4rem;">Pengujian masih bertumpu pada 42 halte sampel utama lintas koridor sehingga pemberhentian pengumpan skala kecil belum seluruhnya terdata.</li>
+            <li>Terdapat 9 poligon sekolah OSM di tepi perbatasan luar batas administrasi (sekitar perbatasan Mranggen) yang otomatis tidak masuk dalam agregat per kecamatan.</li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="margin:0 0 0.4rem; color:var(--teal-700);">Langkah Lanjutan yang Disarankan</h4>
+          <ul style="padding-left:1.2rem; margin:0; color:var(--text-muted);">
+            <li style="margin-bottom:0.4rem;">Menambah rute pengumpan (<em>feeder</em>) yang masuk ke kantong permukiman padat baru di Pedurungan, Tembalang, dan Genuk.</li>
+            <li style="margin-bottom:0.4rem;">Membenahi trotoar serta rambu penyeberangan sekolah pada koridor ber radius 400–800 meter agar ramah pelajar.</li>
+            <li>Memperluas kajian memakai <em>Network Analysis</em> berbasis jaringan jalan aktual beserta waktu tunggu armada (<em>headway</em>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>WebGIS Penelitian BRT Trans Semarang</strong><br />
+        <span>Hidayat Sidiq Rahmadhani &bull; Informatika Universitas PGRI Semarang &bull; Node.js, Leaflet &amp; Chart.js</span>
+      </div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/peta">Peta</a>
+        <a href="/data">Data + Grafik</a>
+        <a href="/metode">Metode</a>
+        <a href="/hubungi">Hubungi</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+</body>
+</html>

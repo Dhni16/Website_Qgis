@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beranda — Analisis Spasial BRT Trans Semarang</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-badge">SIG</span>
+        <span class="brand-text">
+          <span class="brand-title">WebGIS BRT Trans Semarang</span>
+          <span class="brand-sub">Artikel Penelitian &amp; Analisis Spasial Kota Semarang</span>
+        </span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Buka navigasi">Menu</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="/" data-route="/">Home</a></li>
+        <li><a href="/peta" data-route="/peta">Peta</a></li>
+        <li><a href="/data" data-route="/data">Data + Grafik</a></li>
+        <li><a href="/metode" data-route="/metode">Metode</a></li>
+        <li><a href="/hubungi" data-route="/hubungi">Hubungi</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">Artikel Penelitian SIG &bull; Jurusan Informatika UPGRIS</span>
+      <h1 class="serif-title">
+        Analisis Spasial Keterjangkauan Jaringan BRT Trans Semarang terhadap Fasilitas Pendidikan dan Permukiman Padat Penduduk
+      </h1>
+      <p class="hero-lead">
+        Portal WebGIS pendamping riset yang memetakan seberapa dekat halte BRT Trans Semarang melayani kawasan hunian
+        berpenduduk padat dan gedung pendidikan dari tingkat dasar hingga perguruan tinggi di Kota Semarang.
+      </p>
+      <div class="hero-actions">
+        <a href="/peta" class="btn btn-primary">Jelajahi Peta Interaktif</a>
+        <a href="/data" class="btn btn-secondary">Lihat 6 Grafik &amp; Tabel</a>
+        <a href="/metode" class="btn btn-secondary">Pelajari Metodologi</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- KPI Cards -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Potret Angka Spasial Kota Semarang</h2>
+        <p>Seluruh ringkasan dihitung otomatis oleh server Node.js dari tabel BPS Kota Semarang 2024 dan lapisan peta QGIS.</p>
+      </div>
+      <div class="grid grid-4">
+        <article class="card kpi-card">
+          <div class="kpi-label">Cakupan Administrasi</div>
+          <div class="kpi-value" id="kpi-kecamatan">16</div>
+          <p class="kpi-desc">Kecamatan dengan luas <strong id="kpi-luas">373,78</strong> km&sup2; dan total warga <strong id="kpi-penduduk">1.694,75</strong> ribu jiwa.</p>
+        </article>
+        <article class="card kpi-card accent-crimson">
+          <div class="kpi-label">Titik Halte &amp; Radius Uji</div>
+          <div class="kpi-value" id="kpi-halte">42 Halte</div>
+          <p class="kpi-desc">Mewakili Koridor I–VIII &amp; Feeder dengan lingkaran berjalan kaki <strong>400 m</strong> (proyeksi UTM 49S).</p>
+        </article>
+        <article class="card kpi-card accent-teal">
+          <div class="kpi-label">Jangkauan Ideal 400 m</div>
+          <div class="kpi-value" id="kpi-reach-400">13,1%</div>
+          <p class="kpi-desc"><strong id="kpi-osm-400">113</strong> dari <strong id="kpi-osm-total">864</strong> bangunan pendidikan OSM berdiri di dalam radius 5 menit jalan kaki.</p>
+        </article>
+        <article class="card kpi-card accent-amber">
+          <div class="kpi-label">Jangkauan Perluasan 800 m</div>
+          <div class="kpi-value" id="kpi-reach-800">40,9%</div>
+          <p class="kpi-desc"><strong id="kpi-osm-800">353</strong> bangunan pendidikan OSM terjangkau bila batas jalan kaki dilonggarkan ke 800 m.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Abstrak & Penjelasan Halaman Home -->
+    <section class="section" style="padding-top: 0;">
+      <div class="grid grid-2">
+        <article class="card">
+          <h2 class="serif-title" style="margin-top:0; color: var(--navy-900);">Ringkasan Masalah &amp; Fokus Kajian</h2>
+          <p>
+            Setiap pagi dan sore, pergerakan pelajar serta mahasiswa dari kawasan hunian menuju sekolah maupun kampus
+            menyumbang kepadatan lalu lintas di ruas-ruas utama Kota Semarang. Kehadiran bus rapid transit
+            <strong>BRT Trans Semarang</strong> dimaksudkan untuk memberi alternatif perjalanan yang terjangkau, namun
+            minat warga berpindah ke angkutan umum tetap bergantung pada dekat tidaknya lokasi halte dari titik asal dan tujuan.
+          </p>
+          <p>
+            Melalui riset oleh <strong>Hidayat Sidiq Rahmadhani</strong> (Universitas PGRI Semarang), data demografi
+            <strong>BPS Kota Semarang Tahun 2024</strong> dipadukan bersama batas wilayah 16 kecamatan, sebaran 42 halte
+            sampel BRT, serta 864 poligon fasilitas pendidikan OpenStreetMap menggunakan proyeksi metrik
+            <em>EPSG:32749 (UTM Zona 49S)</em>.
+          </p>
+          <p style="margin-bottom:0;">
+            Dengan memasang penyangga radius <strong>400 meter</strong> dan pembanding <strong>800 meter</strong>, studi ini
+            menguji keselarasan antara kepadatan penduduk di lapangan dan cakupan halte angkutan kota yang tersedia.
+          </p>
+        </article>
+
+        <article class="card">
+          <h2 class="serif-title" style="margin-top:0; color: var(--navy-900);">Temuan Lapangan yang Paling Menonjol</h2>
+          <div class="callout" style="margin-bottom: 1rem;">
+            <h4>1. Layanan Memusat di Koridor Jantung Kota</h4>
+            <p>
+              Pada enam kecamatan terpadat (&gt; 10.000 jiwa/km&sup2;)—yakni Semarang Timur, Candisari, Gayamsari,
+              Semarang Tengah, Semarang Selatan, dan Semarang Utara—tingkat keterjangkauan sekolah mencapai
+              <strong>20,9%</strong> pada radius 400 m dan melonjak ke <strong>60,9%</strong> pada 800 m. Sebaliknya,
+              lima kecamatan pinggiran berkepadatan rendah baru terlayani <strong>4,6%</strong> pada 400 m.
+            </p>
+          </div>
+          <div class="callout" style="border-left-color: var(--crimson-600); background: linear-gradient(to right, #fef2f2, #ffffff); border-color: #fecaca;">
+            <h4>2. Kesenjangan pada Zona Berpenduduk Terbanyak</h4>
+            <p>
+              Kelompok kecamatan berkepadatan sedang (Pedurungan, Semarang Barat, Gajahmungkur, Genuk, dan Tembalang)
+              justru menghimpun porsi warga terbesar di kota ini, mencapai <strong>733,54 ribu jiwa</strong> (43,3% populasi)
+              dengan <strong>377 sekolah BPS</strong>, tetapi baru <strong>12,0%</strong> fasilitas pendidikannya yang
+              masuk lingkaran 400 m halte sampel.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tabel Ringkasan Kepadatan -->
+    <section class="section" style="padding-top: 0;">
+      <div class="card">
+        <div class="section-header" style="margin-bottom: 1rem;">
+          <h2>Rekapitulasi Layanan Menurut Tiga Kelas Kepadatan Hunian</h2>
+          <p>Pembagian kelas mengikuti aturan simbologi Graduated pada peta QGIS dengan acuan data kependudukan BPS 2024.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kelas Kepadatan Penduduk</th>
+                <th class="num">Jml Kecamatan</th>
+                <th class="num">Total Penduduk (Ribu)</th>
+                <th class="num">Halte Sampel</th>
+                <th class="num">Sekolah BPS 2024</th>
+                <th class="num">Fasilitas OSM</th>
+                <th class="num">Terjangkau &le; 400 m</th>
+                <th class="num">Terjangkau &le; 800 m</th>
+              </tr>
+            </thead>
+            <tbody id="density-summary-body">
+              <tr><td colspan="8">Memuat ringkasan data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panduan Struktur Website -->
+    <section class="section" style="padding-top: 0;">
+      <div class="section-header">
+        <h2>Peta Navigasi Halaman Website</h2>
+        <p>Gunakan empat menu berikut untuk menelusuri peta interaktif, enam grafik statistik, rincian metode, serta kontak penulis.</p>
+      </div>
+      <div class="grid grid-4">
+        <a href="/peta" class="card" style="color:inherit; display:block;">
+          <span class="badge badge-high">01 &bull; WebGIS</span>
+          <h3 style="margin:0.6rem 0 0.4rem; color:var(--navy-900);">Halaman Peta</h3>
+          <p style="margin:0; font-size:0.88rem; color:var(--text-muted);">
+            Menampilkan seluruh lapisan QGIS secara interaktif: zona kepadatan kecamatan, 42 titik halte, buffer 400 m,
+            dan 864 bangunan sekolah lengkap dengan filter koridor serta info jarak tiap lokasi.
+          </p>
+        </a>
+        <a href="/data" class="card" style="color:inherit; display:block;">
+          <span class="badge badge-ok">02 &bull; Analitik</span>
+          <h3 style="margin:0.6rem 0 0.4rem; color:var(--navy-900);">Halaman Data + Grafik</h3>
+          <p style="margin:0; font-size:0.88rem; color:var(--text-muted);">
+            Enam grafik Chart.js (termasuk korelasi sebaran dan ekspor gambar PNG) bersama tabel 16 kecamatan yang bisa
+            dicari, diurutkan, dan diunduh langsung ke berkas CSV.
+          </p>
+        </a>
+        <a href="/metode" class="card" style="color:inherit; display:block;">
+          <span class="badge badge-mid">03 &bull; Metodologi</span>
+          <h3 style="margin:0.6rem 0 0.4rem; color:var(--navy-900);">Halaman Metode</h3>
+          <p style="margin:0; font-size:0.88rem; color:var(--text-muted);">
+            Uraian langkah kerja dari penyiapan shapefile, penyamaan proyeksi UTM 49S, penggabungan tabel CSV,
+            pembuatan buffer 400 m, hingga catatan keterbatasan penelitian.
+          </p>
+        </a>
+        <a href="/hubungi" class="card" style="color:inherit; display:block;">
+          <span class="badge badge-low">04 &bull; Kolaborasi</span>
+          <h3 style="margin:0.6rem 0 0.4rem; color:var(--navy-900);">Halaman Hubungi</h3>
+          <p style="margin:0; font-size:0.88rem; color:var(--text-muted);">
+            Identitas penulis (Hidayat Sidiq Rahmadhani — UPGRIS), format sitasi ilmiah siap salin, tanya jawab ringkas,
+            serta formulir masukan yang tersimpan ke backend Node.js.
+          </p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>WebGIS Penelitian BRT Trans Semarang</strong><br />
+        <span>Hidayat Sidiq Rahmadhani &bull; Informatika Universitas PGRI Semarang &bull; Node.js, Leaflet &amp; Chart.js</span>
+      </div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/peta">Peta</a>
+        <a href="/data">Data + Grafik</a>
+        <a href="/metode">Metode</a>
+        <a href="/hubungi">Hubungi</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/home.js"></script>
+</body>
+</html>

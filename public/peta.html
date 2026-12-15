@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Interaktif — Analisis Spasial BRT Trans Semarang</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .map-layout {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .map-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    #map-canvas {
+      width: 100%;
+      height: 640px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      background: #e2e8f0;
+      z-index: 1;
+    }
+    .layer-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .layer-item:last-child {
+      border-bottom: none;
+    }
+    .layer-item input {
+      margin-top: 0.22rem;
+      accent-color: var(--teal-700);
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.83rem;
+      margin-bottom: 0.4rem;
+    }
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+    }
+    .swatch-circle {
+      border-radius: 50%;
+    }
+    .kec-info-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      font-size: 0.85rem;
+    }
+    .kec-info-box h4 {
+      margin: 0 0 0.45rem;
+      color: var(--navy-900);
+    }
+    .kec-stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.22rem 0;
+      border-bottom: 1px solid #eef2f6;
+    }
+    .kec-stat-row:last-child {
+      border-bottom: none;
+    }
+    @media (max-width: 960px) {
+      .map-layout {
+        grid-template-columns: 1fr;
+      }
+      #map-canvas {
+        height: 480px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-badge">SIG</span>
+        <span class="brand-text">
+          <span class="brand-title">WebGIS BRT Trans Semarang</span>
+          <span class="brand-sub">Artikel Penelitian &amp; Analisis Spasial Kota Semarang</span>
+        </span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Buka navigasi">Menu</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="/" data-route="/">Home</a></li>
+        <li><a href="/peta" data-route="/peta">Peta</a></li>
+        <li><a href="/data" data-route="/data">Data + Grafik</a></li>
+        <li><a href="/metode" data-route="/metode">Metode</a></li>
+        <li><a href="/hubungi" data-route="/hubungi">Hubungi</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow">Halaman Peta &bull; WebGIS Interaktif</span>
+      <h1 class="serif-title">Peta Keterjangkauan Halte BRT Trans Semarang &amp; Fasilitas Pendidikan</h1>
+      <p>
+        Eksplorasi visual enam lapisan spasial dari QGIS yang disajikan lewat server Node.js: kontras kepadatan penduduk
+        antarkecamatan, lingkaran penyangga 400 meter, 42 halte sampel, dan 864 poligon fasilitas pendidikan OpenStreetMap.
+      </p>
+    </div>
+  </section>
+
+  <main class="container section">
+    <div class="map-layout">
+      <!-- Sidebar Kontrol -->
+      <aside class="map-sidebar">
+        <div class="card">
+          <h3 style="margin:0 0 0.75rem; color:var(--navy-900); font-size:1.05rem;">Kontrol Layer &amp; Filter</h3>
+
+          <div class="form-group">
+            <label for="select-basemap">Peta Dasar (Basemap)</label>
+            <select id="select-basemap" class="form-control">
+              <option value="osm">OpenStreetMap Standard</option>
+              <option value="carto">CartoDB Positron (Terang)</option>
+              <option value="esri">Esri World Imagery (Satelit)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="select-kecamatan">Fokus Kecamatan</label>
+            <select id="select-kecamatan" class="form-control">
+              <option value="ALL">Seluruh Kota Semarang (16 Kecamatan)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="select-koridor">Filter Koridor Halte BRT</label>
+            <select id="select-koridor" class="form-control">
+              <option value="ALL">Semua Koridor (42 Halte Sampel)</option>
+              <option value="Koridor I">Koridor I</option>
+              <option value="Koridor II">Koridor II</option>
+              <option value="Koridor III">Koridor III</option>
+              <option value="Koridor IV">Koridor IV</option>
+              <option value="Koridor V">Koridor V</option>
+              <option value="Koridor VI">Koridor VI</option>
+              <option value="Koridor VII">Koridor VII</option>
+              <option value="Koridor VIII">Koridor VIII</option>
+              <option value="Feeder">Feeder</option>
+            </select>
+          </div>
+
+          <div style="margin-top: 0.75rem;">
+            <strong style="font-size:0.86rem; color:var(--navy-900); display:block; margin-bottom:0.35rem;">Tampilkan Layer Spasial:</strong>
+            <label class="layer-item">
+              <input type="checkbox" id="chk-batas" checked />
+              <span>Batas Kecamatan &amp; Kepadatan Penduduk (BPS 2024)</span>
+            </label>
+            <label class="layer-item">
+              <input type="checkbox" id="chk-buffer" checked />
+              <span>Zona Buffer Halte 400 m (QGIS)</span>
+            </label>
+            <label class="layer-item">
+              <input type="checkbox" id="chk-halte" checked />
+              <span>Halte BRT Trans Semarang (42 Titik)</span>
+            </label>
+            <label class="layer-item">
+              <input type="checkbox" id="chk-poly" checked />
+              <span>Fasilitas Pendidikan OSM Poligon (864 Objek)</span>
+            </label>
+            <label class="layer-item">
+              <input type="checkbox" id="chk-point" />
+              <span>Sampel Titik Sekolah UTM (26 Objek)</span>
+            </label>
+            <label class="layer-item">
+              <input type="checkbox" id="chk-terjangkau" checked />
+              <span>Sekolah Terjangkau Intersection QGIS (3 Titik)</span>
+            </label>
+          </div>
+
+          <div style="margin-top: 0.9rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" id="btn-reset-map" class="btn btn-outline" style="flex:1; padding:0.55rem 0.8rem; font-size:0.84rem;">Reset Tampilan</button>
+            <a href="/qgis2web/index.html" target="_blank" rel="noopener" class="btn btn-teal" style="flex:1; padding:0.55rem 0.8rem; font-size:0.84rem;">QGIS2Web Asli</a>
+          </div>
+        </div>
+
+        <!-- Ringkasan Kecamatan Terpilih -->
+        <div class="kec-info-box" id="kec-info-box">
+          <h4>Ringkasan Wilayah Aktif</h4>
+          <div id="kec-info-content">Memuat data wilayah...</div>
+        </div>
+
+        <!-- Legenda -->
+        <div class="card">
+          <h3 style="margin:0 0 0.65rem; color:var(--navy-900); font-size:0.98rem;">Legenda Peta</h3>
+          <div class="legend-row"><span class="swatch" style="background:rgba(189,0,38,0.65);"></span> Kepadatan Tinggi (&gt; 10.000 jiwa/km&sup2;)</div>
+          <div class="legend-row"><span class="swatch" style="background:rgba(253,141,60,0.65);"></span> Kepadatan Sedang (5.000–10.000 jiwa/km&sup2;)</div>
+          <div class="legend-row"><span class="swatch" style="background:rgba(255,255,178,0.75);"></span> Kepadatan Rendah (&lt; 5.000 jiwa/km&sup2;)</div>
+          <div class="legend-row"><span class="swatch" style="background:rgba(13,148,136,0.22); border:1.5px dashed #0f766e;"></span> Zona Buffer Halte 400 m</div>
+          <div class="legend-row"><span class="swatch swatch-circle" style="background:#c81d25; border-color:#fff;"></span> Halte BRT Trans Semarang</div>
+          <div class="legend-row"><span class="swatch" style="background:#16a34a;"></span> Fasilitas Pendidikan &le; 400 m (Terjangkau)</div>
+          <div class="legend-row"><span class="swatch" style="background:#f59e0b;"></span> Fasilitas Pendidikan 401–800 m (Sedang)</div>
+          <div class="legend-row"><span class="swatch" style="background:#64748b;"></span> Fasilitas Pendidikan &gt; 800 m (Di Luar Buffer)</div>
+          <div class="legend-row"><span class="swatch swatch-circle" style="background:#2563eb; border-color:#fff;"></span> Sekolah Terjangkau (Hasil Intersection)</div>
+        </div>
+      </aside>
+
+      <!-- Kanvas Peta -->
+      <div>
+        <div id="map-canvas"></div>
+        <div class="callout" style="margin-top: 1.25rem;">
+          <h3>Cara Membaca Peta &amp; Pola Sebaran di Lapangan</h3>
+          <p style="margin-bottom: 0.65rem;">
+            Gradasi warna pada poligon kecamatan menggambarkan <strong>tingkat kepadatan hunian penduduk BPS 2024</strong>.
+            Enam kecamatan berwarna merah tua—seperti Semarang Timur, Candisari, dan Semarang Tengah—memadati bagian utara
+            hingga tengah kota, berbatasan dengan zona oranye berpenduduk besar di Pedurungan, Tembalang, dan Semarang Barat.
+          </p>
+          <p style="margin-bottom: 0.65rem;">
+            Lingkaran tipis berwarna hijau kebiruan menandai <strong>batas berjalan kaki 400 meter</strong> di sekeliling
+            42 titik halte sampel. Klik poligon sekolah atau kampus mana saja untuk memeriksa nama institusi, halte
+            terdekatnya, koridor yang melintas, serta jarak garis lurus dalam satuan meter.
+          </p>
+          <p>
+            Jika dicermati saat memperbesar pusat kota (sekitar Simpang Lima, Jl. Pemuda, dan Jl. Dr. Cipto), titik-titik
+            hijau sekolah terjangkau menumpuk di sepanjang koridor arteri utama. Sebaliknya, ketika fokus digeser ke kawasan
+            perbukitan Gunungpati, Mijen, maupun permukiman bagian dalam Tembalang dan Genuk, jarak antarhalte melebar dan
+            bangunan pendidikan lebih sering muncul dengan warna abu-abu di luar radius layanan.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>WebGIS Penelitian BRT Trans Semarang</strong><br />
+        <span>Hidayat Sidiq Rahmadhani &bull; Informatika Universitas PGRI Semarang &bull; Node.js, Leaflet &amp; Chart.js</span>
+      </div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/peta">Peta</a>
+        <a href="/data">Data + Grafik</a>
+        <a href="/metode">Metode</a>
+        <a href="/hubungi">Hubungi</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/peta.js"></script>
+</body>
+</html>
