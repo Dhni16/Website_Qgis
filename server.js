@@ -6,7 +6,7 @@ const { getData } = require('./src/spatialService');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const ROOT_DIR = __dirname;
 const QGIS2WEB_DIR = path.join(__dirname, 'qgis2web_2026_12_08-03_32_34_942000');
 const DATA_DIR = path.join(__dirname, 'data');
 const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
@@ -14,25 +14,34 @@ const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Static assets & local vendor bundles (zero CDN dependency failure)
-app.use(express.static(PUBLIC_DIR));
-app.use('/vendor/leaflet', express.static(path.join(__dirname, 'node_modules', 'leaflet', 'dist')));
-app.use('/vendor/chartjs', express.static(path.join(__dirname, 'node_modules', 'chart.js', 'dist')));
+// Static assets & local vendor bundles
+app.use('/css', express.static(path.join(ROOT_DIR, 'css')));
+app.use('/js', express.static(path.join(ROOT_DIR, 'js')));
+app.use('/api-data', express.static(path.join(ROOT_DIR, 'api-data')));
+app.use('/vendor', express.static(path.join(ROOT_DIR, 'vendor')));
+app.use('/vendor/leaflet', express.static(path.join(ROOT_DIR, 'node_modules', 'leaflet', 'dist')));
+app.use('/vendor/chartjs', express.static(path.join(ROOT_DIR, 'node_modules', 'chart.js', 'dist')));
 app.use('/qgis2web', express.static(QGIS2WEB_DIR));
+app.use('/qgis2web_2026_12_08-03_32_34_942000', express.static(QGIS2WEB_DIR));
 
-// Clean page routes for the 5 requested pages
+// Clean page routes (supports both extensionless and .html)
 const PAGE_ROUTES = {
   '/': 'index.html',
   '/home': 'index.html',
+  '/index.html': 'index.html',
   '/peta': 'peta.html',
+  '/peta.html': 'peta.html',
   '/data': 'data.html',
+  '/data.html': 'data.html',
   '/metode': 'metode.html',
+  '/metode.html': 'metode.html',
   '/hubungi': 'hubungi.html',
+  '/hubungi.html': 'hubungi.html',
 };
 
 Object.entries(PAGE_ROUTES).forEach(([route, file]) => {
   app.get(route, (_req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, file));
+    res.sendFile(path.join(ROOT_DIR, file));
   });
 });
 

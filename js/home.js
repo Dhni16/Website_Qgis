@@ -1,7 +1,7 @@
 (function () {
   async function loadSummary() {
     try {
-      const res = await fetch('/api/summary');
+      const res = await fetch('api-data/summary.json');
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
 

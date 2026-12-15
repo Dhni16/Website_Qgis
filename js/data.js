@@ -320,7 +320,7 @@
 
   async function initDataPage() {
     try {
-      const res = await fetch('/api/summary');
+      const res = await fetch('api-data/summary.json');
       const summary = await res.json();
       kecamatanRows = summary.kecamatan;
       renderCharts(summary);

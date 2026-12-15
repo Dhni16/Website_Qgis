@@ -265,13 +265,13 @@
     currentBasemap = basemaps.osm.addTo(map);
 
     const [summaryRes, batasRes, bufferRes, halteRes, polyRes, pointRes, terRes] = await Promise.all([
-      fetch('/api/summary'),
-      fetch('/api/layers/batas'),
-      fetch('/api/layers/buffer'),
-      fetch('/api/layers/halte'),
-      fetch('/api/layers/sekolah_poly'),
-      fetch('/api/layers/sekolah_point'),
-      fetch('/api/layers/sekolah_terjangkau'),
+      fetch('api-data/summary.json'),
+      fetch('api-data/layers/batas.json'),
+      fetch('api-data/layers/buffer.json'),
+      fetch('api-data/layers/halte.json'),
+      fetch('api-data/layers/sekolah_poly.json'),
+      fetch('api-data/layers/sekolah_point.json'),
+      fetch('api-data/layers/sekolah_terjangkau.json'),
     ]);
 
     summaryData = await summaryRes.json();

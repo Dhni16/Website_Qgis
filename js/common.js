@@ -1,14 +1,17 @@
 (function () {
   function initNavigation() {
-    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    const cleanPath = window.location.pathname.replace(/\/+$/, '');
+    const lastSeg = cleanPath.split('/').pop() || 'index.html';
+    const currentFile =
+      lastSeg === '' || lastSeg === 'home' || lastSeg === 'Website_Qgis'
+        ? 'index.html'
+        : lastSeg.endsWith('.html')
+        ? lastSeg
+        : lastSeg + '.html';
+
     document.querySelectorAll('.nav-links a').forEach((link) => {
-      const target = link.getAttribute('data-route');
-      if (
-        (currentPath === '/' || currentPath === '/home' || currentPath === '/index.html') &&
-        target === '/'
-      ) {
-        link.classList.add('active');
-      } else if (target !== '/' && currentPath.startsWith(target)) {
+      const target = link.getAttribute('data-route') || link.getAttribute('href');
+      if (target === currentFile) {
         link.classList.add('active');
       }
     });
